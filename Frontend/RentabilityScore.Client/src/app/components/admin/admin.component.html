@@ -1,0 +1,241 @@
+<div class="min-h-screen bg-base-200 p-4">
+  <div class="container mx-auto max-w-7xl">
+    <h1 class="text-4xl font-bold mb-8">ניהול מערכת - Admin Panel</h1>
+
+    <!-- Tabs -->
+    <div class="tabs tabs-boxed mb-6">
+      <button 
+        [class.tab-active]="activeTab === 'users'"
+        (click)="setActiveTab('users')"
+        class="tab tab-lg"
+      >
+        ניהול משתמשים
+      </button>
+      <button 
+        [class.tab-active]="activeTab === 'requests'"
+        (click)="setActiveTab('requests')"
+        class="tab tab-lg"
+      >
+        ניהול פניות
+      </button>
+      <button 
+        [class.tab-active]="activeTab === 'stats'"
+        (click)="setActiveTab('stats')"
+        class="tab tab-lg"
+      >
+        סטטיסטיקות
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="errorMessage" class="alert alert-error mb-6">
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Users Tab -->
+    <div *ngIf="activeTab === 'users' && !loading" class="card bg-white shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title text-2xl mb-4">משתמשים במערכת</h2>
+        
+        <!-- Search -->
+        <input 
+          type="text" 
+          [(ngModel)]="userSearchTerm" 
+          placeholder="חפש משתמש..."
+          class="input input-bordered mb-4"
+        />
+
+        <!-- Users Table -->
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>מזהה</th>
+                <th>אימייל</th>
+                <th>שם</th>
+                <th>טלפון</th>
+                <th>תפקיד</th>
+                <th>תאריך הצטרפות</th>
+                <th>פעולות</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of filteredUsers">
+                <td>{{ user.userId }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.firstName }} {{ user.lastName }}</td>
+                <td>{{ user.phone }}</td>
+                <td>
+                  <select 
+                    [value]="user.role"
+                    (change)="changeUserRole(user.userId, $any($event.target).value)"
+                    class="select select-sm select-bordered"
+                  >
+                    <option value="Tenant">Tenant</option>
+                    <option value="Landlord">Landlord</option>
+                    <option value="Both">Both</option>
+                    <option value="Admin">Admin</option>
+                  </select>
+                </td>
+                <td>{{ user.joinDate | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <button 
+                    (click)="deleteUser(user.userId)"
+                    class="btn btn-sm btn-error"
+                  >
+                    מחק
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="mt-4">
+          <p class="text-lg font-semibold">סה"כ משתמשים: {{ filteredUsers.length }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Requests Tab -->
+    <div *ngIf="activeTab === 'requests' && !loading" class="card bg-white shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title text-2xl mb-4">פניות במערכת</h2>
+        
+        <!-- Search -->
+        <input 
+          type="text" 
+          [(ngModel)]="requestSearchTerm" 
+          placeholder="חפש פניה..."
+          class="input input-bordered mb-4"
+        />
+
+        <!-- Requests Table -->
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>מזהה פניה</th>
+                <th>מזהה משתמש</th>
+                <th>שכ"ד</th>
+                <th>יישובים</th>
+                <th>ציון</th>
+                <th>תאריך</th>
+                <th>פעולות</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let request of filteredRequests">
+                <td>{{ request.requestId }}</td>
+                <td>{{ request.userId }}</td>
+                <td>₪{{ request.desiredRent }}</td>
+                <td>{{ request.cities.join(', ') }}</td>
+                <td>
+                  <div class="badge badge-primary">{{ request.finalScore }}</div>
+                </td>
+                <td>{{ request.requestDate | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <button 
+                    (click)="deleteRequest(request.requestId)"
+                    class="btn btn-sm btn-error"
+                  >
+                    מחק
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-4">
+          <p class="text-lg font-semibold">סה"כ פניות: {{ filteredRequests.length }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics Tab -->
+    <div *ngIf="activeTab === 'stats' && !loading && statistics" class="space-y-6">
+      <!-- Overview Stats -->
+      <div class="stats shadow w-full">
+        <div class="stat">
+          <div class="stat-title">סה"כ משתמשים</div>
+          <div class="stat-value text-primary">{{ statistics.totalUsers }}</div>
+        </div>
+        
+        <div class="stat">
+          <div class="stat-title">סה"כ פניות</div>
+          <div class="stat-value text-secondary">{{ statistics.totalRequests }}</div>
+        </div>
+        
+        <div class="stat">
+          <div class="stat-title">ציון ממוצע</div>
+          <div class="stat-value text-accent">{{ statistics.averageScore.toFixed(1) }}</div>
+        </div>
+      </div>
+
+      <!-- Users by Role -->
+      <div class="card bg-white shadow-xl">
+        <div class="card-body">
+          <h3 class="card-title text-xl mb-4">משתמשים לפי תפקיד</h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div *ngFor="let role of ['Tenant', 'Landlord', 'Both', 'Admin']" class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">{{ role }}</div>
+              <div class="stat-value text-lg">{{ statistics.usersByRole[role] || 0 }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Requests by City -->
+      <div class="card bg-white shadow-xl">
+        <div class="card-body">
+          <h3 class="card-title text-xl mb-4">פניות לפי יישוב (Top 10)</h3>
+          <div class="overflow-x-auto">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>יישוב</th>
+                  <th>מספר פניות</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of statistics.requestsByCity.slice(0, 10)">
+                  <td>{{ item.city }}</td>
+                  <td><div class="badge badge-primary">{{ item.count }}</div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Requests by Month -->
+      <div class="card bg-white shadow-xl">
+        <div class="card-body">
+          <h3 class="card-title text-xl mb-4">פניות לפי חודש</h3>
+          <div class="overflow-x-auto">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>חודש</th>
+                  <th>מספר פניות</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of statistics.requestsByMonth">
+                  <td>{{ item.month }}</td>
+                  <td><div class="badge badge-secondary">{{ item.count }}</div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

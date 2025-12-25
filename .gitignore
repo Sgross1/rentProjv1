@@ -1,0 +1,65 @@
+# ====================
+# SECURITY - SENSITIVE FILES
+# ====================
+**/appsettings.json
+**/appsettings.*.json
+**/*.pfx
+**/*.key
+**/*.pem
+**/secrets.json
+**/.env
+**/.env.*
+
+# ====================
+# .NET
+# ====================
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+*.vspscc
+*.vssscc
+.vs/
+*.dbmdl
+*.jfm
+*.pfx
+*.publishsettings
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ====================
+# Angular / Node
+# ====================
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ====================
+# Database
+# ====================
+*.mdf
+*.ldf
+*.db
+*.sqlite
+*.sqlite3
+
+# ====================
+# IDEs
+# ====================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ====================
+# OS
+# ====================
+.DS_Store
+Thumbs.db

@@ -1,0 +1,102 @@
+<div class="min-h-screen bg-base-200 p-4">
+  <div class="container mx-auto max-w-4xl">
+    <!-- Loading -->
+    <div *ngIf="loading" class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="errorMessage && !loading" class="alert alert-error">
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Score Display -->
+    <div *ngIf="request && !loading" class="space-y-6">
+      <!-- Score Card -->
+      <div class="card bg-white shadow-2xl">
+        <div class="card-body text-center">
+          <h2 class="card-title text-4xl justify-center mb-8">הציון שלך מוכן!</h2>
+          
+          <!-- Score Badge -->
+          <div class="flex justify-center mb-6">
+            <div [ngClass]="getScoreColor()" class="badge badge-lg text-6xl font-bold p-12">
+              {{ request.finalScore }}
+            </div>
+          </div>
+
+          <!-- Score Message -->
+          <p class="text-2xl mb-8">{{ getScoreMessage() }}</p>
+
+          <!-- Rent Info -->
+          <div class="stats shadow">
+            <div class="stat">
+              <div class="stat-title">שכר דירה מבוקש</div>
+              <div class="stat-value text-primary">₪{{ request.desiredRent }}</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="card-actions justify-center gap-4 mt-8">
+            <button (click)="sendSMS()" class="btn btn-secondary btn-lg">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              שלח ל-SMS
+            </button>
+            <button (click)="sendEmail()" class="btn btn-accent btn-lg">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              שלח ל-Email
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payslip Data Details -->
+      <div class="card bg-white shadow-xl">
+        <div class="card-body">
+          <h3 class="card-title text-2xl mb-4">פרטי תלושי המשכורת</h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">משכורת נטו</div>
+              <div class="stat-value text-lg">₪{{ request.netSalary || 'N/A' }}</div>
+            </div>
+
+            <div class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">מצב משפחתי</div>
+              <div class="stat-value text-lg">{{ request.familyStatus || 'N/A' }}</div>
+            </div>
+
+            <div class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">מספר ילדים</div>
+              <div class="stat-value text-lg">{{ request.children ?? 'N/A' }}</div>
+            </div>
+
+            <div class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">הפרשות לפנסיה</div>
+              <div class="stat-value text-lg">₪{{ request.pensionGross || 'N/A' }}</div>
+            </div>
+
+            <div class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">ותק בשנים</div>
+              <div class="stat-value text-lg">{{ request.seniority || 'N/A' }}</div>
+            </div>
+
+            <div class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">מספר זהות</div>
+              <div class="stat-value text-lg">{{ request.idNumber || 'N/A' }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="flex justify-center gap-4">
+        <button routerLink="/user" class="btn btn-outline">חזור לאיזור האישי</button>
+        <button routerLink="/request" class="btn btn-primary">צור פניה חדשה</button>
+      </div>
+    </div>
+  </div>
+</div>

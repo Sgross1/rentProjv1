@@ -1,0 +1,118 @@
+<div class="min-h-screen bg-base-200 p-4">
+  <div class="container mx-auto max-w-6xl">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold">שלום {{ userName }}</h1>
+      <button (click)="logout()" class="btn btn-error">התנתק</button>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+    <!-- Tenant Section -->
+    <div *ngIf="!loading && isTenant()" class="mb-8">
+      <div class="card bg-white shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title text-2xl mb-4">הפניות שלי</h2>
+
+          <div *ngIf="myRequests.length === 0" class="text-center py-8">
+            <p class="text-gray-500 mb-4">עדיין לא יצרת פניות</p>
+            <button routerLink="/request" class="btn btn-primary">צור פניה חדשה</button>
+          </div>
+
+          <div *ngIf="myRequests.length > 0">
+            <div class="overflow-x-auto">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>מספר</th>
+                    <th>תאריך</th>
+                    <th>שכ"ד</th>
+                    <th>יישובים</th>
+                    <th>ציון</th>
+                    <th>פעולות</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let request of myRequests">
+                    <td>{{ request.requestId }}</td>
+                    <td>{{ request.requestDate | date:'dd/MM/yyyy' }}</td>
+                    <td>₪{{ request.desiredRent }}</td>
+                    <td>{{ request.cities.join(', ') }}</td>
+                    <td>
+                      <div class="badge" [ngClass]="{
+                        'badge-success': request.finalScore >= 80,
+                        'badge-warning': request.finalScore >= 60 && request.finalScore < 80,
+                        'badge-error': request.finalScore < 60
+                      }">
+                        {{ request.finalScore }}
+                      </div>
+                    </td>
+                    <td>
+                      <button (click)="deleteRequest(request.requestId)" class="btn btn-sm btn-error">
+                        מחק
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mt-4">
+              <button routerLink="/request" class="btn btn-primary">צור פניה חדשה</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Landlord Section -->
+    <div *ngIf="!loading && isLandlord()" class="mb-8">
+      <div class="card bg-white shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title text-2xl mb-4">פניות ששמרתי</h2>
+
+          <div *ngIf="savedRequests.length === 0" class="text-center py-8">
+            <p class="text-gray-500 mb-4">עדיין לא שמרת פניות</p>
+            <button routerLink="/landlord" class="btn btn-secondary">חפש שוכרים</button>
+          </div>
+
+          <div *ngIf="savedRequests.length > 0">
+            <div class="overflow-x-auto">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>מספר</th>
+                    <th>תאריך</th>
+                    <th>שכ"ד</th>
+                    <th>יישובים</th>
+                    <th>ציון</th>
+                    <th>טלפון</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let request of savedRequests">
+                    <td>{{ request.requestId }}</td>
+                    <td>{{ request.requestDate | date:'dd/MM/yyyy' }}</td>
+                    <td>₪{{ request.desiredRent }}</td>
+                    <td>{{ request.cities.join(', ') }}</td>
+                    <td>
+                      <div class="badge badge-success">{{ request.finalScore }}</div>
+                    </td>
+                    <td>{{ request.tenantPhone }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mt-4">
+              <button routerLink="/landlord" class="btn btn-secondary">חפש עוד שוכרים</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

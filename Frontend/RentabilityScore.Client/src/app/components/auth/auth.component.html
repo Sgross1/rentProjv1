@@ -1,0 +1,61 @@
+<div class="min-h-screen bg-gradient-to-br from-purple-50 to-pink-100 flex items-center justify-center p-4">
+  <div class="card w-full max-w-md bg-white shadow-2xl">
+    <div class="card-body">
+      <h2 class="card-title text-3xl justify-center mb-6">
+        {{ isLogin ? 'התחברות' : 'הרשמה' }}
+      </h2>
+
+      <div *ngIf="errorMessage" class="alert alert-error mb-4">
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <form (ngSubmit)="onSubmit()">
+        <!-- Register Fields -->
+        <div *ngIf="!isLogin" class="space-y-4">
+          <div class="form-control">
+            <label class="label"><span class="label-text">שם פרטי</span></label>
+            <input [(ngModel)]="firstName" name="firstName" type="text" class="input input-bordered" required />
+          </div>
+
+          <div class="form-control">
+            <label class="label"><span class="label-text">שם משפחה</span></label>
+            <input [(ngModel)]="lastName" name="lastName" type="text" class="input input-bordered" required />
+          </div>
+
+          <div class="form-control">
+            <label class="label"><span class="label-text">טלפון</span></label>
+            <input [(ngModel)]="phone" name="phone" type="tel" class="input input-bordered" required />
+          </div>
+        </div>
+
+        <!-- Common Fields -->
+        <div class="form-control" [class.mt-4]="!isLogin">
+          <label class="label"><span class="label-text">מייל</span></label>
+          <input [(ngModel)]="email" name="email" type="email" class="input input-bordered" required />
+        </div>
+
+        <div class="form-control mt-4">
+          <label class="label"><span class="label-text">סיסמה</span></label>
+          <input [(ngModel)]="password" name="password" type="password" class="input input-bordered" required />
+        </div>
+
+        <div *ngIf="!isLogin" class="form-control mt-4">
+          <label class="label"><span class="label-text">אימות סיסמה</span></label>
+          <input [(ngModel)]="confirmPassword" name="confirmPassword" type="password" class="input input-bordered" required />
+        </div>
+
+        <div class="form-control mt-6">
+          <button type="submit" class="btn btn-primary">
+            {{ isLogin ? 'התחבר' : 'הירשם' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="divider">או</div>
+
+      <button (click)="toggleMode()" class="btn btn-ghost w-full">
+        {{ isLogin ? 'עדיין אין לך חשבון? הירשם' : 'כבר יש לך חשבון? התחבר' }}
+      </button>
+    </div>
+  </div>
+</div>
